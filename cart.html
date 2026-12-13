@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemSafe</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        #order-btn {
+            background-color: #a9af8e;
+        }
+
+        [hidden] { display: none !important; }
+
+        .cart-title {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            max-width: 1300px;
+            margin: 20px auto 0;
+            padding: 0 30px;
+            color: #34472c;
+        }
+
+        #no-product {
+            text-align: center;
+            margin: 60px 0;
+            color: #34472c;
+            font-size: 20px;
+        }
+
+        #no-product a {
+            color: #5F6F3A;
+            font-weight: bold;
+        }
+
+        .cart-head,
+        .product-card {
+            display: grid;
+            grid-template-columns: 40px 1fr 110px 150px 110px 90px;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #cart-content {
+            max-width: 1300px;
+            margin: 15px auto;
+            padding: 0 30px;
+        }
+
+        .cart-head {
+            padding: 18px 25px;
+            margin-bottom: 20px;
+            background-color: #eeeedf;
+            border: 4px solid #f6f3f3;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: #5F6F3A;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .cart-head .head-product {
+            text-align: left;
+        }
+
+        #product-items {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .product-card {
+            padding: 20px 25px;
+            background: radial-gradient(ellipse at center, #eef0e3 0%, #c5cdb2 100%);
+            border: 4px solid #f6f3f3;
+            border-radius: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            color: #34472c;
+            text-align: center;
+        }
+
+        .product-card p {
+            margin: 0;
+        }
+
+        .product-checkbox,
+        #select-all-top,
+        #select-all-bottom {
+            width: 24px;
+            height: 24px;
+            accent-color: #5F6F3A;
+            cursor: pointer;
+        }
+
+        .product-main {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            text-align: left;
+        }
+
+        .product-img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border: 3px solid white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+
+        .product-name {
+            margin: 0 0 10px;
+            font-size: 22px;
+        }
+
+        .product-variations {
+            max-width: 100%;
+            padding: 8px 14px;
+            font-size: 16px;
+            color: #34472c;
+            background: white;
+            border: 2px solid #cccdb2;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .product-variations:focus {
+            outline: none;
+            border-color: #5F6F3A;
+        }
+
+        .unit-price {
+            font-size: 18px;
+        }
+
+        .product-price {
+            font-size: 22px;
+            font-weight: bold;
+            color: #5F6F3A;
+        }
+
+        .quantity {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qty-decrease,
+        .qty-increase {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background-color: #8f935d;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .qty-decrease:hover,
+        .qty-increase:hover {
+            background-color: #646733;
+        }
+
+        .qty-value {
+            width: 55px;
+            height: 36px;
+            text-align: center;
+            font-size: 18px;
+            color: #34472c;
+            border: 2px solid #cccdb2;
+            border-radius: 12px;
+        }
+
+        .qty-value:focus {
+            outline: none;
+            border-color: #5F6F3A;
+        }
+
+        .remove-btn {
+            padding: 8px 18px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #5F6F3A;
+            background: transparent;
+            border: 2px solid #5F6F3A;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .remove-btn:hover {
+            background-color: #5F6F3A;
+            color: white;
+        }
+
+        /* sticky bottom bar */
+        #cart-summary {
+            position: sticky;
+            bottom: 15px;
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1240px;
+            margin: 20px auto 40px;
+            padding: 18px 30px;
+            background: radial-gradient(ellipse at center, #eef0e3 0%, #c5cdb2 100%);
+            border: 4px solid #f6f3f3;
+            border-radius: 40px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.35);
+            color: #34472c;
+        }
+
+        .summary-left,
+        .summary-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .select-all {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        #delete-selected {
+            font-size: 18px;
+            color: #34472c;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        #delete-selected:hover:not(:disabled) {
+            color: #5F6F3A;
+            text-decoration: underline;
+        }
+
+        #delete-selected:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #total-line {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        #cart-total {
+            font-size: 32px;
+            font-weight: bold;
+            color: #5F6F3A;
+        }
+
+        #checkout-btn {
+            height: 52px;
+            padding: 0 45px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background-color: #5F6F3A;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        #checkout-btn:hover:not(:disabled) {
+            background-color: #46532a;
+        }
+
+        #checkout-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        #checkout-btn:disabled {
+            background-color: #b5b9a0;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 850px) {
+            .cart-head {
+                display: none;
+            }
+
+            .product-card {
+                grid-template-columns: 30px 1fr;
+                border-radius: 30px;
+                text-align: left;
+            }
+
+            .product-card > :not(.product-checkbox):not(.product-main) {
+                grid-column: 2;
+            }
+
+            .quantity {
+                justify-content: flex-start;
+            }
+
+            .remove-btn {
+                justify-self: start;
+            }
+
+            #cart-summary {
+                border-radius: 30px;
+                justify-content: center;
+            }
+        }
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navigation">
+            <img class="logo" src="/ChemSafe.png" width="100">
+            <img class="logo-name" src="/ChemSafe-name.png" width="200">
+        </div>
+        <nav>    
+            <ul class="navigation-buttons">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/chemicals.html">Chemicals</a></li>
+                <li>
+                    <details class="guide-dropdown">
+                        <summary>Guide</summary>
+                        <div class="guide-dropdown-menu">
+                            <a href="/hazards.html">Hazards</a>
+                            <a href="/ppe.html">PPE</a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="/compatibility.html">Compatibility</a></li>
+                <li>
+                    <details class="order-dropdown">
+                        <summary id="order-btn">Order</summary>
+                        <div class="order-dropdown-menu">
+                            <a href="/order.html">Store</a>
+                            <a href="/cart.html">Cart</a>
+                        </div>
+                    </details>
+                </li> 
+            </ul>
+        </nav>
+    </header>
+
+    <div class="cart-title">
+        <h2>Cart</h2><p id="cart-qty">( )</p>
+    </div>
+
+    <div id="no-product">
+        <p>There are no products in your cart.</p>
+        <p>Click to go to the <a href="/order.html">store</a></p>
+    </div>
+
+    <div id="cart-content" hidden>
+        <div class="cart-head">
+            <input type="checkbox" id="select-all-top" aria-label="Select all">
+            <span class="head-product">Product</span>
+            <span>Unit Price</span>
+            <span>Quantity</span>
+            <span>Total Price</span>
+            <span>Actions</span>
+        </div>
+
+        <div id="product-items"></div>
+    </div>
+
+    <div id="cart-summary" hidden>
+        <div class="summary-left">
+            <label class="select-all">
+                <input type="checkbox" id="select-all-bottom">
+                Select All
+            </label>
+            <button id="delete-selected">Delete</button>
+        </div>
+
+        <div class="summary-right">
+            <p id="total-line">Total (0 items): <span id="cart-total">₱0</span></p>
+            <button id="checkout-btn">Check Out</button>
+        </div>
+    </div>
+
+    <template id="card-template">
+        <div class="product-card">
+            <input type="checkbox" class="product-checkbox">
+
+            <div class="product-main">
+                <img class="product-img">
+                <div class="product-info">
+                    <h3 class="product-name"></h3>
+                    <select class="product-variations"></select>
+                </div>
+            </div>
+
+            <p class="unit-price"></p>
+
+            <div class="quantity">
+                <button class="qty-decrease">-</button>
+                <input class="qty-value" type="number" min="1" max="100">
+                <button class="qty-increase">+</button>
+            </div>
+
+            <p class="product-price"></p>
+
+            <button class="remove-btn">Delete</button>
+        </div>
+    </template>
+
+    <script src="/product.js"></script>
+    <script>
+        const list = document.getElementById("product-items");
+        const noProduct = document.getElementById("no-product");
+        const content = document.getElementById("cart-content");
+        const summary = document.getElementById("cart-summary");
+        const cartQty = document.getElementById("cart-qty");
+        const totalText = document.getElementById("cart-total");
+        const totalLine = document.getElementById("total-line");
+        const checkoutBtn = document.getElementById("checkout-btn");
+        const template = document.getElementById("card-template");
+        const selectTop = document.getElementById("select-all-top");
+        const selectBottom = document.getElementById("select-all-bottom");
+        const deleteSelected = document.getElementById("delete-selected");
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        function saveCart() {
+            localStorage.setItem("cart", JSON.stringify(cart));
+        }
+
+        function updateTotal() {
+            let total = 0;
+            let checkedCount = 0;
+
+            cart.forEach(item => {
+                const prod = products[item.id];
+                if (!prod || !item.checked) return;
+                total += varPrice(prod.var[item.variation]) * item.qty;
+                checkedCount++;
+            });
+
+            const allChecked = cart.length > 0 && checkedCount === cart.length;
+            selectTop.checked = allChecked;
+            selectBottom.checked = allChecked;
+
+            totalText.textContent = "₱" + total;
+            totalLine.firstChild.textContent = "Total (" + checkedCount + " item" + (checkedCount === 1 ? "" : "s") + "): ";
+            checkoutBtn.disabled = checkedCount === 0;
+            deleteSelected.disabled = checkedCount === 0;
+        }
+
+        function render() {
+            cart = cart.filter(item => products[item.id]);
+            saveCart();
+
+            list.innerHTML = "";
+            noProduct.hidden = cart.length > 0;
+            content.hidden = cart.length === 0;
+            summary.hidden = cart.length === 0;
+            cartQty.textContent = "(" + cart.length + ")";
+
+            cart.forEach((item, index) => {
+                const prod = products[item.id];
+                const card = template.content.cloneNode(true);
+
+                const checkbox = card.querySelector(".product-checkbox");
+                const img = card.querySelector(".product-img");
+                const name = card.querySelector(".product-name");
+                const select = card.querySelector(".product-variations");
+                const unitPrice = card.querySelector(".unit-price");
+                const totalPrice = card.querySelector(".product-price");
+                const qtyInput = card.querySelector(".qty-value");
+
+                img.src = prod.img;
+                name.textContent = prod.name;
+                checkbox.checked = item.checked;
+
+                prod.var.forEach((v, i) => {
+                    const option = document.createElement("option");
+                    option.value = i;
+                    option.textContent = varName(v);
+                    select.appendChild(option);
+                });
+                select.value = item.variation;
+
+                function refresh() {
+                    const unit = varPrice(prod.var[item.variation]);
+                    unitPrice.textContent = "₱" + unit;
+                    totalPrice.textContent = "₱" + unit * item.qty;
+                    qtyInput.value = item.qty;
+                    saveCart();
+                    updateTotal();
+                }
+
+                checkbox.addEventListener("change", () => {
+                    item.checked = checkbox.checked;
+                    refresh();
+                });
+
+                select.addEventListener("change", () => {
+                    item.variation = Number(select.value);
+                    refresh();
+                });
+
+                card.querySelector(".qty-increase").addEventListener("click", () => {
+                    item.qty = Math.min(100, item.qty + 1);
+                    refresh();
+                });
+
+                card.querySelector(".qty-decrease").addEventListener("click", () => {
+                    item.qty = Math.max(1, item.qty - 1);
+                    refresh();
+                });
+
+                qtyInput.addEventListener("change", () => {
+                    item.qty = Math.min(100, Math.max(1, Number(qtyInput.value) || 1));
+                    refresh();
+                });
+
+                card.querySelector(".remove-btn").addEventListener("click", () => {
+                    cart.splice(index, 1);
+                    saveCart();
+                    render();
+                });
+
+                list.appendChild(card);
+                refresh();
+            });
+
+            updateTotal();
+        }
+
+        function selectAll(checked) {
+            cart.forEach(item => item.checked = checked);
+            saveCart();
+            render();
+        }
+        selectTop.addEventListener("change", () => selectAll(selectTop.checked));
+        selectBottom.addEventListener("change", () => selectAll(selectBottom.checked));
+
+        // delete all checked items
+        deleteSelected.addEventListener("click", () => {
+            cart = cart.filter(item => !item.checked);
+            saveCart();
+            render();
+        });
+
+        checkoutBtn.addEventListener("click", () => {
+            const chosen = cart.filter(item => item.checked);
+            if (chosen.length === 0) return;
+
+            alert("Checking out " + chosen.length + " item(s). Total: " + totalText.textContent);
+        });
+
+        render();
+    </script>
+    <footer>
+        <div class="about">
+            <h1>About</h1>
+            <p>ChemSafe is a website developed as part of our General Science Performance Task, focusing on chemical safety and awareness in everyday life. It aims to provide reliable information about common household chemicals, their hazards, and the proper safety precautions when handling them. Through this website, families can become more informed about the products they use at home and learn how to prevent accidents caused by improper chemical handling. </p>
+        </div>
+
+        <div class="credits">
+            <h1>Credits</h1>
+            <p>Made by 11-STEM-B students</p>
+
+            <h3>Website Developer</h3>
+            <p class="developer-name">Dane Gonzales</p>
+        </div>
+
+        <div class="researchers">
+            <h1>Researchers</h1>
+            <ul>
+                <li>Alexis Gok-ong</li>
+                <li>Sofie Sia</li>
+                <li>Miguel Acedillo</li>
+                <li>Jamil Montibon</li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>

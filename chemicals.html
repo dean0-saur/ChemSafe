@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemSafe | Chemicals</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        [hidden] { display: none !important; }
+
+        .search-chemicals {
+            margin: 20px auto 10px auto;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            height: 55px;
+            padding: 0;
+            overflow: hidden;
+            background-color: white;
+            border: 1px solid #d8d8c6;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+            transition: 0.25s ease;
+            position: relative;
+        }
+
+        .search-chemicals:hover,
+        .search-chemicals:focus-within {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            border-color: #5F6F3A;
+        }
+
+        #searchbox::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 16px;
+        width: 16px;
+        margin-right: 10px;
+        cursor: pointer;
+        background: no-repeat center / contain
+            url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6F3A' stroke-width='3' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>");
+    }
+
+        #chemical-search {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+        }
+
+        #searchbox {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: none;
+            outline: none;
+            padding: 0 0 0 25px;
+            background: transparent;
+            font-size: 19px;
+            color: #34472c;
+        }
+
+        #searchbox::placeholder {
+            color: #999999;
+        }
+
+        #searchbox::-webkit-calendar-picker-indicator {
+            display: none !important;
+        }
+
+        #chemicals-submit {
+            height: 36px;
+            padding: 0 28px;
+            margin-right: 8px;
+            border: none;
+            border-radius: 30px;
+            background-color: #5F6F3A;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        #chemicals-submit:hover {
+            background-color: #34472c;
+        }
+
+        #chemicals-submit:active {
+            transform: scale(0.95);
+        }
+
+        #chemicals-submit:focus-visible {
+            outline: 2px solid #34472c;
+            outline-offset: 2px;
+        }
+
+        .chemicals-row {
+            margin: 0;
+            padding: 10px 0;
+        }
+
+        .chemicals-row ul {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chemicals-row ul li {
+            list-style: none;
+            transition: 0.15s ease;
+        }
+        
+        .chemicals-row button {
+            width: 430px;
+            height: 460px;
+            background-color: #c5cdb2;
+            border: 4px solid #f6f3f3;
+            border-radius: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            margin: 15px;
+            cursor: pointer;
+        }
+
+        .chemicals img {
+            width: 330px;
+            height: 330px;
+            border-radius: 20px;
+            border: 1px solid white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .chemicals h3 {
+            transform: translateY(10px);
+            font-size: 25px;
+            color: #34472c;
+        }
+
+        .chemicals:hover {
+            transform: scale(1.030);
+        }
+
+        #chem-btn {
+            background-color: #a9af8e;
+        }
+
+        /* CHEMICAL PAGE */
+        .chemicals-page {
+            padding: 30px 50px 60px;
+        }
+
+        .chemicals-info {
+            position: relative;            
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 50px;
+            align-items: start;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            left: -68px;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background-color: #5F6F3A;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #34472c;
+        }
+
+        .back-btn:active {
+            transform: scale(0.92);
+        }
+
+        #chemical-image {
+            top: 20px;
+            width: 100%;
+            height: auto;
+            max-height: 700px;
+            object-fit: cover;
+            border-radius: 30px;
+            border: 4px solid #f6f3f3;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chemical-details {
+            text-align: left;
+            color: #34472c;
+        }
+
+        .chemical-details h1 {
+            margin: 0 0 20px;
+            font-size: 44px;
+        }
+
+        .chemical-details h3 {
+            margin: 0 0 10px;
+            font-size: 24px;
+        }
+
+        .chemical-details p {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .chemical-details hr {
+            margin: 30px 0;
+            border: none;
+            border-top: 2px solid #d8d8c6;
+        }
+
+        #chemical-hazards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        #chemical-hazards img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+        }
+
+        #safety-list {
+            margin: 0;
+            padding-left: 25px;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        #reco-products {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #reco-products li {
+            padding: 14px 28px;
+            background-color: #c5cdb2;
+            border: 3px solid #f6f3f3;
+            border-radius: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        #reco-products li:hover {
+            background-color: #b3bd9b;
+            transform: scale(1.04);
+        }
+
+        @media (max-width: 850px) {
+            .chemicals-page {
+                padding: 20px;
+            }
+
+            .chemicals-info {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            #chemical-image {
+                position: static;
+                max-height: 450px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="navigation">
+            <img class="logo" src="/ChemSafe.png" width="100">
+            <img class="logo-name" src="/ChemSafe-name.png" width="200">
+        </div>
+        <nav>    
+            <ul class="navigation-buttons">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/chemicals.html" id="chem-btn">Chemicals</a></li>
+                <li>
+                    <details class="guide-dropdown">
+                        <summary>Guide</summary>
+                        <div class="guide-dropdown-menu">
+                            <a href="/hazards.html">Hazards</a>
+                            <a href="/ppe.html">PPE</a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="/compatibility.html">Compatibility</a></li>
+                <li>
+                    <details class="order-dropdown">
+                        <summary>Order</summary>
+                        <div class="order-dropdown-menu">
+                            <a href="/order.html">Store</a>
+                            <a href="/cart.html">Cart</a>
+                        </div>
+                    </details>
+                </li>
+            </ul>
+        </nav>
+	</header>
+
+    <div class="search-chemicals">
+        <form id="chemical-search" role="search" action="/search" method="get">
+            <input id="searchbox" list="search-list" type="search" name="search" placeholder="Enter a chemical" aria-label="search" autocomplete="off" required>
+            <datalist id="search-list"></datalist>
+            <button id="chemicals-submit" type="submit">Search</button>
+        </form>
+    </div>
+
+	<div class="chemicals-row">
+		<ul class="chemical-images">
+			<li class="chemicals">
+                <button onclick="showChemicals('chemical1')">
+                    <img src="https://i.pinimg.com/1200x/b5/bc/8a/b5bc8a67809809f3f9e952f6e77428da.jpg">
+                    <h3>Acetic Acid</h3>
+                </button>
+			</li>
+			<li class="chemicals">
+				<button onclick="showChemicals('chemical2')">
+                    <img src="https://i.pinimg.com/1200x/bd/f5/ce/bdf5ce0872677cc0786f38b719fdca79.jpg">
+                    <h3>Hydrochloric Acid</h3>
+                </button>
+			</li>
+			<li class="chemicals">
+				<button onclick="showChemicals('chemical3')">
+                    <img src="https://i.pinimg.com/1200x/f8/3e/e7/f83ee7ce82385f3f5e6c000d48a6e66b.jpg">
+                    <h3>Isopropyl Alcohol</h3>
+                </button>
+			</li>
+        </ul>
+    </div>
+    <div class="chemicals-row">
+        <ul class="chemical-images">
+			<li class="chemicals">
+				<button onclick="showChemicals('chemical4')">
+                    <img src="https://i.pinimg.com/1200x/54/49/9a/54499ae2f6d479b941c99e18ec8b2675.jpg">
+                    <h3>Butane</h3>
+                </button>
+			</li>
+			<li class="chemicals">
+				<button onclick="showChemicals('chemical5')">
+                    <img src="https://i.pinimg.com/1200x/e2/a3/46/e2a3469abff4e8461b3a16cb9b0df75e.jpg">
+                    <h3>Sodium Hypochlorite</h3>
+                </button>
+			</li>
+			<li class="chemicals">
+				<button onclick="showChemicals('chemical6')">
+                    <img src="https://i.pinimg.com/1200x/bc/25/2a/bc252a5f4e1660f98f02919348528c01.jpg">
+                    <h3>Hydrogen Peroxide</h3>
+                </button>
+			</li>				
+		</ul>
+	</div>
+
+    <section class="chemicals-page" hidden>
+        <div class="chemicals-info">
+            <button class="back-btn" onclick="goBack()" aria-label="Back">&lt;</button>
+
+            <img id="chemical-image" src="">
+
+            <div class="chemical-details">
+                <h1 id="chemical-name"></h1>
+
+                <h3>Description</h3>
+                <p id="chemical-desc"></p>
+                <hr>
+                <h3>Hazards</h3>
+                <div id="chemical-hazards"></div>
+                <hr>
+                <h3>Safety Handling</h3>
+                <ul id="safety-list"></ul>
+                <hr>
+                <h3>Recommended Product(s):</h3>
+                <ul id="reco-products"></ul>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const chemicals = {
+            chemical1: {
+                img: "https://i.pinimg.com/1200x/b5/bc/8a/b5bc8a67809809f3f9e952f6e77428da.jpg",
+                name: "Acetic Acid",
+                desc: "Acetic acid is a weak organic acid commonly found in household products such as vinegar. It is responsible for vinegar's sour taste and strong, distinct smell. In household settings, diluted acetic acid is commonly used for cooking, food preservation, cleaning, and removing mineral deposits or stains. However, concentrated acetic acid can be corrosive and may cause irritation or burns upon contact with the skin or eyes.",
+                hazards: [
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png",
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png"
+                ],              
+                safety: [
+                    "Store in a tightly sealed container, away from direct sunlight and heat.",
+                    "Keep out of reach of children and pets.",
+                    "Avoid direct contact with the eyes and prolonged skin contact.",
+                    "Use in a well-ventilated area to avoid inhaling strong fumes.",
+                    "Never mix with bleach or other household cleaning products.",
+                    "Wear protective gloves when handling stronger vinegar solutions.",
+                    "If accidentally spilled, clean it up carefully while avoiding direct contact.",
+                    "Always check the product label and follow the recommended usage instructions."
+                ],
+                products: [
+                    "Rubber Cleaning Gloves",
+                    "First Aid Kit"
+                ]
+            },
+            chemical2: {
+                img: "https://i.pinimg.com/1200x/bd/f5/ce/bdf5ce0872677cc0786f38b719fdca79.jpg",
+                name: "Hydrochloric Acid",
+                desc: "Hydrochloric acid is a strong inorganic acid commonly found in certain household cleaning products, particularly toilet bowl cleaners and products used to remove tough stains and mineral deposits. It helps dissolve rust, limescale, and other stubborn deposits. However, it is highly corrosive and can cause serious skin and eye irritation or burns. Household products containing hydrochloric acid should always be handled with care.",
+                hazards: [
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png",
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png"
+                ],
+                safety: [
+                    "Store in its original, tightly sealed container.",
+                    "Keep away from children and pets.",
+                    "Wear protective gloves and safety goggles when handling.",
+                    "Use only in a well-ventilated area.",
+                    "Avoid direct contact with the skin and eyes.",
+                    "Never mix with bleach, ammonia, or other cleaning products.",
+                    "Keep away from food, drinks, and cooking utensils.",
+                    "Follow the instructions and warnings indicated on the product label."
+                ],
+                products: [
+                    "Safety Goggles",
+                    "First Aid Kit"
+                ]
+            },
+            chemical3: {
+                img: "https://i.pinimg.com/1200x/f8/3e/e7/f83ee7ce82385f3f5e6c000d48a6e66b.jpg",
+                name: "Isopropyl Alcohol",
+                desc: "Isopropyl alcohol, also known as rubbing alcohol, is a colorless and fast-evaporating liquid commonly used in households as a disinfectant and cleaning agent. It is often used to clean small surfaces, remove certain stains, and disinfect objects such as thermometers and other nonporous items. Although useful for household cleaning, it is highly flammable and may cause irritation when inhaled or when it comes into contact with the eyes.",
+                hazards: [
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png",
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png"
+                ],
+                safety: [
+                    "Store in a tightly closed container in a cool, dry place.",
+                    "Keep away from flames, sparks, and sources of heat.",
+                    "Use in a well-ventilated area.",
+                    "Avoid inhaling excessive amounts of its vapor.",
+                    "Prevent contact with the eyes and prolonged skin exposure.",
+                    "Keep out of reach of children and pets.",
+                    "Never mix with other household chemicals.",
+                    "Do not use near candles, stoves, or other ignition sources."
+                ],
+                products: [
+                    "Airtight Storage Container"
+                ]
+            },
+            chemical4: {
+                img: "https://i.pinimg.com/1200x/54/49/9a/54499ae2f6d479b941c99e18ec8b2675.jpg",
+                name: "Butane",
+                desc: "Butane is a colorless and highly flammable gas commonly used as fuel in household products such as portable gas stoves and refillable lighters. It is stored under pressure in liquid form inside specially designed containers and turns into gas when released. Butane provides energy for cooking and heating but can be dangerous when leaked because it can easily ignite and may displace oxygen in enclosed spaces.",
+                hazards: [
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png",
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png"
+                ],                
+                safety: [
+                    "Store containers in a cool, dry, and well-ventilated area.",
+                    "Keep away from direct sunlight, heat, and open flames.",
+                    "Never expose pressurized containers to high temperatures.",
+                    "Keep away from electrical sparks and other ignition sources.",
+                    "Do not inhale the gas or intentionally release it.",
+                    "Keep containers upright and properly secured.",
+                    "Check containers for damage or signs of leakage without attempting to repair them.",
+                    "Keep out of reach of children and pets."
+                ],
+                products: [
+                    "Portable Gas Leak Detector"
+                ]
+            },
+            chemical5: {
+                img: "https://i.pinimg.com/1200x/e2/a3/46/e2a3469abff4e8461b3a16cb9b0df75e.jpg",
+                name: "Sodium Hypochlorite",
+                desc: "Sodium hypochlorite is a chemical compound commonly found in household bleach and disinfecting products. It is widely used for cleaning, whitening clothes, removing stains, and disinfecting certain household surfaces. It works by eliminating many types of bacteria, viruses, and fungi. However, it can cause skin and eye irritation and may release harmful gases when mixed with incompatible cleaning products.",
+                hazards: [
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png",
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png"
+                ],               
+                safety: [
+                    "Store in its original, tightly sealed container.",
+                    "Keep away from direct sunlight and excessive heat.",
+                    "Keep out of reach of children and pets.",
+                    "Wear protective gloves when handling the product.",
+                    "Avoid direct contact with the skin and eyes.",
+                    "Use in a well-ventilated area.",
+                    "Never mix with acids, ammonia, or other cleaning products.",
+                    "Follow the dilution and usage instructions on the product label."
+                ],
+                products: [
+                    "Rubber Cleaning Gloves",
+                    "First Aid Kit"
+                ]
+            },
+            chemical6: {
+                img: "https://i.pinimg.com/1200x/bc/25/2a/bc252a5f4e1660f98f02919348528c01.jpg",
+                name: "Hydrogen Peroxide",
+                desc: "Hydrogen peroxide is a chemical compound commonly used in households as a disinfectant, stain remover, and cleaning agent. It is usually available as a diluted solution and works by releasing oxygen, which helps break down stains and eliminate certain microorganisms. It is also used in some laundry and household cleaning products. Although diluted solutions are commonly available, concentrated hydrogen peroxide can cause skin and eye irritation or burns.",
+                hazards: [
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png",
+                    "https://uxwing.com/wp-content/themes/uxwing/download/signs-and-symbols/hazard-harmful-icon.png"
+                ],                
+                safety: [
+                    "Store in its original, properly sealed container.",
+                    "Keep away from direct sunlight and excessive heat.",
+                    "Keep out of reach of children and pets.",
+                    "Wear protective gloves when handling stronger solutions.",
+                    "Avoid contact with the eyes and prolonged skin exposure.",
+                    "Use in a well-ventilated area.",
+                    "Never mix with bleach, vinegar, or other household chemicals.",
+                    "Follow the recommended usage instructions on the product label."
+                ],
+                products: [
+                    "Safety Goggles",
+                    "First Aid Kit"
+                ]
+            }
+        }
+
+        const listSections = document.querySelectorAll(".search-chemicals, .chemicals-row");
+        const chemPage = document.querySelector(".chemicals-page");
+
+        function showChemicals(chemical) {
+            const chem = chemicals[chemical];
+
+            if (!chem) return;
+
+            //image
+            document.getElementById("chemical-image").src = chem.img;
+
+            // name
+            document.getElementById("chemical-name").textContent = chem.name; 
+
+            // desc
+            document.getElementById("chemical-desc").textContent = chem.desc; 
+
+            // hazards
+            const hazardsList = document.getElementById("chemical-hazards"); 
+            hazardsList.innerHTML = "";
+            chem.hazards.forEach(item => {
+                const img = document.createElement("img");
+                img.src = item;
+                hazardsList.appendChild(img);
+            });
+            
+            // safety handling
+            const safetyList = document.getElementById("safety-list");
+            safetyList.innerHTML = "";
+            chem.safety.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                safetyList.appendChild(li);
+            });
+            
+            // reco products
+            const productList = document.getElementById("reco-products");
+            productList.innerHTML = "";
+            chem.products.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                productList.appendChild(li);
+            });
+
+            listSections.forEach(el => el.hidden = true);
+            chemPage.hidden = false;
+            window.scroll(0, 0);
+        }
+
+        function goBack() {
+            listSections.forEach(el => el.hidden = false);
+            chemPage.hidden = true;
+            window.scroll(0, 0);
+        }
+
+        // search bar
+        // search bar
+        const searchForm = document.getElementById("chemical-search");
+        const searchInput = document.getElementById("searchbox");
+        const searchOptions = document.getElementById("search-list");
+
+        function findChemical(text) {
+            text = text.trim().toLowerCase();
+            const keys = Object.keys(chemicals);
+
+            return keys.find(k => chemicals[k].name.toLowerCase() === text)
+                || keys.find(k => chemicals[k].name.toLowerCase().includes(text));
+        }
+
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const match = findChemical(searchInput.value);
+            if (match) {
+                showChemicals(match);
+                searchInput.value = "";
+                searchOptions.innerHTML = "";
+            } else {
+                searchInput.setCustomValidity("Didn't add it, sorry!");
+                searchInput.reportValidity();
+            }
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const incoming = params.get("search");
+        console.log("incoming:", incoming);
+
+        if (incoming) {
+            const match = findChemical(incoming);
+            console.log("match:", match);
+            if (match) showChemicals(match);
+        }
+    </script>
+
+    <footer>
+        <div class="about">
+            <h1>About</h1>
+            <p>ChemSafe is a website developed as part of our General Science Performance Task, focusing on chemical safety and awareness in everyday life. It aims to provide reliable information about common household chemicals, their hazards, and the proper safety precautions when handling them. Through this website, families can become more informed about the products they use at home and learn how to prevent accidents caused by improper chemical handling. </p>
+        </div>
+
+        <div class="credits">
+            <h1>Credits</h1>
+            <p>Made by 11-STEM-B students</p>
+
+            <h3>Website Developer</h3>
+            <p class="developer-name">Dane Gonzales</p>
+        </div>
+
+        <div class="researchers">
+            <h1>Researchers</h1>
+            <ul>
+                <li>Alexis Gok-ong</li>
+                <li>Sofie Sia</li>
+                <li>Miguel Acedillo</li>
+                <li>Jamil Montibon</li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>

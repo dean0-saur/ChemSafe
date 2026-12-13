@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemSafe | Compatibility</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        #comp-btn {
+            background-color: #a9af8e;
+        }
+
+        [hidden] { display: none !important; }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            min-height: 130vh;
+            padding: 60px 25px 260px;
+            color: #34472c;
+            text-align: center;
+        }
+
+        main h1 {
+            margin: 0;
+            font-size: 48px;
+        }
+
+        .intro {
+            margin: -15px 0 0;
+            font-size: 20px;
+        }
+
+        /* chemical pickers */
+        #chem-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .chem-slot {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .chem-container {
+            width: 340px;
+            padding: 28px 30px;
+            background: radial-gradient(ellipse at center, #eef0e3 0%, #c5cdb2 100%);
+            border: 4px solid #f6f3f3;
+            border-radius: 45px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chem-container label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .chem-container select {
+            width: 100%;
+            padding: 12px 18px;
+            font-size: 19px;
+            color: #34472c;
+            background: white;
+            border: 2px solid #cccdb2;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .chem-container select:focus {
+            outline: none;
+            border-color: #5F6F3A;
+        }
+
+        .remove-chem {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background-color: #5F6F3A;
+            color: white;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .remove-chem:hover {
+            background-color: #46532a;
+        }
+
+        .plus {
+            font-size: 52px;
+            font-weight: bold;
+            color: #5F6F3A;
+            user-select: none;
+        }
+
+        /* buttons */
+        .pill-btn {
+            height: 56px;
+            padding: 0 45px;
+            font-size: 19px;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .pill-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        #add-chem {
+            color: #5F6F3A;
+            background-color: white;
+            border: 2px solid #5F6F3A;
+        }
+
+        #add-chem:hover:not(:disabled) {
+            background-color: #eeeedf;
+        }
+
+        #add-chem:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #start-test {
+            color: white;
+            background-color: #5F6F3A;
+            border: 2px solid #5F6F3A;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        #start-test:hover {
+            background-color: #46532a;
+        }
+
+        #error-msg {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #a33a2f;
+        }
+
+        /* result */
+        #result {
+            width: 100%;
+            max-width: 760px;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, #eef0e3 0%, #c5cdb2 100%);
+            border: 4px solid #f6f3f3;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            text-align: left;
+        }
+
+        #result-status {
+            margin: 14px;
+            padding: 18px;
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            border-radius: 40px;
+        }
+
+        #result.compatible #result-status {
+            background-color: #3f8f4f;
+        }
+
+        #result.incompatible #result-status {
+            background-color: #c0392b;
+        }
+
+        #result-body {
+            padding: 10px 40px 35px;
+        }
+
+        #result-body h3 {
+            margin: 20px 0 8px;
+            font-size: 24px;
+        }
+
+        #result-body p,
+        #result-body li {
+            font-size: 19px;
+            line-height: 1.7;
+        }
+
+        #result-body ul {
+            margin: 0;
+            padding-left: 25px;
+        }
+
+        #result-pair {
+            margin: 10px 0 0;
+            font-weight: bold;
+        }
+
+        @media (max-width: 850px) {
+            .chem-container { width: 100%; max-width: 340px; }
+            main h1 { font-size: 38px; }
+            #result-status { font-size: 26px; }
+            #result-body { padding: 10px 25px 30px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navigation">
+            <img class="logo" src="/ChemSafe.png" width="100">
+            <img class="logo-name" src="/ChemSafe-name.png" width="200">
+        </div>
+        <nav>
+            <ul class="navigation-buttons">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/chemicals.html">Chemicals</a></li>
+                <li>
+                    <details class="guide-dropdown">
+                        <summary>Guide</summary>
+                        <div class="guide-dropdown-menu">
+                            <a href="/hazards.html">Hazards</a>
+                            <a href="/ppe.html">PPE</a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="/compatibility.html" id="comp-btn">Compatibility</a></li>
+                <li>
+                    <details class="order-dropdown">
+                        <summary>Order</summary>
+                        <div class="order-dropdown-menu">
+                            <a href="/order.html">Store</a>
+                            <a href="/cart.html">Cart</a>
+                        </div>
+                    </details>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Compatibility Test</h1>
+        <p class="intro">Pick the chemicals you want to store or use together.</p>
+
+        <div id="chem-row"></div>
+
+        <button id="add-chem" class="pill-btn" type="button">Add</button>
+        <button id="start-test" class="pill-btn" type="button">Start compatibility test</button>
+
+        <p id="error-msg" hidden></p>
+
+        <div id="result" hidden>
+            <div id="result-status"></div>
+            <div id="result-body">
+                <p id="result-pair"></p>
+                <h3>Reason</h3>
+                <p id="result-reason"></p>
+                <h3>Precautions</h3>
+                <ul id="result-precautions"></ul>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const chemList = ["Isopropyl Alcohol", "Butane", "Sodium Hypochlorite", "Acetic Acid"];
+
+        const pairResults = {
+            "Butane|Isopropyl Alcohol": {
+                compatible: true,
+                reason: "Isopropyl alcohol and butane do not react with each other. Both are flammable, so the main risk is fire, not a chemical reaction between them.",
+                precautions: [
+                    "Store in a cool, dry, well-ventilated area.",
+                    "Keep away from flames, sparks, and heat sources.",
+                    "Keep containers tightly closed and upright.",
+                    "Keep out of reach of children and pets."
+                ]
+            },
+            "Acetic Acid|Sodium Hypochlorite": {
+                compatible: false,
+                reason: "Mixing bleach (sodium hypochlorite) with an acid such as vinegar (acetic acid) releases toxic chlorine gas, which can irritate or damage the eyes, nose, throat, and lungs.",
+                precautions: [
+                    "Never mix or store these together in the same container or spill area.",
+                    "Store them in separate cabinets, far apart.",
+                    "Use only in a well-ventilated area, and wear gloves and goggles.",
+                    "If mixed by accident, leave the area, get fresh air, and seek medical help if you have trouble breathing."
+                ]
+            }
+        };
+
+        const row = document.getElementById("chem-row");
+        const addBtn = document.getElementById("add-chem");
+        const startBtn = document.getElementById("start-test");
+        const errorMsg = document.getElementById("error-msg");
+        const result = document.getElementById("result");
+
+        let selected = ["", ""];
+
+        function renderRow() {
+            row.innerHTML = "";
+
+            selected.forEach((value, i) => {
+                if (i > 0) {
+                    const plus = document.createElement("span");
+                    plus.className = "plus";
+                    plus.textContent = "+";
+                    row.appendChild(plus);
+                }
+
+                const slot = document.createElement("div");
+                slot.className = "chem-slot";
+
+                const box = document.createElement("div");
+                box.className = "chem-container";
+
+                const label = document.createElement("label");
+                label.textContent = "Chemical " + (i + 1);
+                label.htmlFor = "chem-" + i;
+
+                const select = document.createElement("select");
+                select.id = "chem-" + i;
+
+                const placeholder = document.createElement("option");
+                placeholder.value = "";
+                placeholder.textContent = "Select a chemical";
+                placeholder.disabled = true;
+                select.appendChild(placeholder);
+
+                chemList.forEach(name => {
+                    const option = document.createElement("option");
+                    option.value = name;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+
+                select.value = value || "";
+                select.addEventListener("change", () => {
+                    selected[i] = select.value;
+                    errorMsg.hidden = true;
+                    result.hidden = true;
+                });
+
+                box.append(label, select);
+                slot.appendChild(box);
+
+                if (i >= 2) {
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "remove-chem";
+                    remove.setAttribute("aria-label", "Remove chemical " + (i + 1));
+                    remove.innerHTML = "&times;";
+                    remove.addEventListener("click", () => {
+                        selected.splice(i, 1);
+                        result.hidden = true;
+                        renderRow();
+                    });
+                    slot.appendChild(remove);
+                }
+
+                row.appendChild(slot);
+            });
+
+            addBtn.disabled = selected.length >= chemList.length;
+        }
+
+        addBtn.addEventListener("click", () => {
+            if (selected.length >= chemList.length) return;
+            selected.push("");
+            result.hidden = true;
+            renderRow();
+        });
+
+        function pairKey(a, b) {
+            return [a, b].sort().join("|");
+        }
+
+        startBtn.addEventListener("click", () => {
+            result.hidden = true;
+
+            if (selected.some(v => v === "")) {
+                showError("Select a chemical in every box first.");
+                return;
+            }
+            if (new Set(selected).size !== selected.length) {
+                showError("Each box needs a different chemical.");
+                return;
+            }
+
+            const hasBad = selected.includes("Sodium Hypochlorite") && selected.includes("Acetic Acid");
+            const allGood = selected.every(s => ["Isopropyl Alcohol", "Butane"].includes(s));
+
+            if (!hasBad && !allGood) {
+                showError("This demo only tests Isopropyl Alcohol + Butane and Sodium Hypochlorite + Acetic Acid.");
+                return;
+            }
+            errorMsg.hidden = true;
+
+            const incompatible = [];
+            const compatible = [];
+
+            for (let a = 0; a < selected.length; a++) {
+                for (let b = a + 1; b < selected.length; b++) {
+                    const info = pairResults[pairKey(selected[a], selected[b])];
+                    if (!info) continue;
+                    const entry = { pair: selected[a] + " + " + selected[b], info: info };
+                    (info.compatible ? compatible : incompatible).push(entry);
+                }
+            }
+
+            const isBad = incompatible.length > 0;
+            const shown = isBad ? incompatible : compatible;
+
+            result.className = isBad ? "incompatible" : "compatible";
+            document.getElementById("result-status").textContent = isBad ? "Incompatible" : "Compatible";
+            document.getElementById("result-pair").textContent = selected.join(" + ");
+
+            const reasonBox = document.getElementById("result-reason");
+            const list = document.getElementById("result-precautions");
+            list.innerHTML = "";
+
+            if (shown.length === 0) {
+                reasonBox.textContent = "No known hazardous reaction between these chemicals in this demo database. Always check each product's label.";
+            } else {
+                reasonBox.textContent = shown.map(s => s.pair + ": " + s.info.reason).join(" ");
+
+                const seen = new Set();
+                shown.forEach(s => s.info.precautions.forEach(p => {
+                    if (seen.has(p)) return;
+                    seen.add(p);
+                    const li = document.createElement("li");
+                    li.textContent = p;
+                    list.appendChild(li);
+                }));
+            }
+
+            result.hidden = false;
+            result.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        function showError(text) {
+            errorMsg.textContent = text;
+            errorMsg.hidden = false;
+        }
+
+        renderRow();
+    </script>
+
+    <footer>
+        <div class="about">
+            <h1>About</h1>
+            <p>ChemSafe is a website developed as part of our General Science Performance Task, focusing on chemical safety and awareness in everyday life. It aims to provide reliable information about common household chemicals, their hazards, and the proper safety precautions when handling them. Through this website, families can become more informed about the products they use at home and learn how to prevent accidents caused by improper chemical handling. </p>
+        </div>
+
+        <div class="credits">
+            <h1>Credits</h1>
+            <p>Made by 11-STEM-B students</p>
+
+            <h3>Website Developer</h3>
+            <p class="developer-name">Dane Gonzales</p>
+        </div>
+
+        <div class="researchers">
+            <h1>Researchers</h1>
+            <ul>
+                <li>Alexis Gok-ong</li>
+                <li>Sofie Sia</li>
+                <li>Miguel Acedillo</li>
+                <li>Jamil Montibon</li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>

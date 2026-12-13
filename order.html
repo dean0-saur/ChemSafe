@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemSafe | Shop now</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        #order-btn {
+            background-color: #a9af8e;
+        }
+        
+        [hidden] { display: none !important; }
+
+        .search-products {
+            margin: 20px auto 10px auto;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            height: 55px;
+            padding: 0;
+            overflow: hidden;
+            background-color: white;
+            border: 1px solid #d8d8c6;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+            transition: 0.25s ease;
+            position: relative;
+        }
+
+        .search-products:hover,
+        .search-products:focus-within {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            border-color: #5F6F3A;
+        }
+
+        #searchbox::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 16px;
+        width: 16px;
+        margin-right: 10px;
+        cursor: pointer;
+        background: no-repeat center / contain
+            url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6F3A' stroke-width='3' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>");
+    }
+
+        #products-search {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+        }
+
+        #searchbox {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: none;
+            outline: none;
+            padding: 0 0 0 25px;
+            background: transparent;
+            font-size: 19px;
+            color: #34472c;
+        }
+
+        #searchbox::placeholder {
+            color: #999999;
+        }
+
+        #searchbox::-webkit-calendar-picker-indicator {
+            display: none !important;
+        }
+
+        #products-submit {
+            height: 36px;
+            padding: 0 28px;
+            margin-right: 8px;
+            border: none;
+            border-radius: 30px;
+            background-color: #8f935d;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        #products-submit:hover {
+            background-color: #646733;
+        }
+
+        #products-submit:active {
+            transform: scale(0.95);
+        }
+
+        #products-submit:focus-visible {
+            outline: 2px solid #454720;
+            outline-offset: 2px;
+        }
+
+        .items-row {
+            margin: 0;
+            padding: 10px 0;
+        }
+
+        .items-row ul {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .items-row ul li {
+            list-style: none;
+            transition: 0.15s ease;
+        }
+        
+        .items-row button {
+            width: 430px;
+            height: 460px;
+            background-color: #cccdb2;
+            border: 4px solid #f6f3f3;
+            border-radius: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            margin: 15px;
+            cursor: pointer;
+        }
+
+        .products img {
+            width: 330px;
+            height: 330px;
+            border-radius: 20px;
+            border: 1px solid white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .products h3 {
+            transform: translateY(10px);
+            font-size: 25px;
+            color: #34472c;
+        }
+
+        .products p {
+            padding-top: 5px;
+            transform: translateY(10px);
+            font-size: 20px;
+            color: #34472c;
+        }
+
+        .products:hover {
+            transform: scale(1.030);
+        }
+
+        /* PRODUCTS PAGE */
+        .product-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 40px;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 35px 25px;
+        }
+
+        /* round back button */
+        .back-btn {
+            flex-shrink: 0;
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            background-color: #5F6F3A;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: 0.15s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #46532a;
+            transform: scale(1.08);
+        }
+
+        /* image card */
+        #item-image {
+            flex-shrink: 0;
+            width: 520px;
+            height: 600px;
+            object-fit: contain;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: white;
+            border-radius: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        /* details */
+        .product-details {
+            flex: 1;
+            color: #34472c;
+        }
+
+        .product-details h1 {
+            font-size: 52px;
+            margin: 0 0 5px 0;
+            color: #34472c;
+        }
+
+        .product-price {
+            font-size: 30px;
+            margin: 0 0 15px 0;
+            color: #5F6F3A;
+        }
+
+        #product-desc {
+            font-size: 21px;
+            line-height: 1.8;
+            margin: 0 0 20px 0;
+        }
+
+        .product-details hr {
+            border: none;
+            border-top: 1px solid #c9c9b8;
+            margin: 25px 0;
+        }
+
+        .product-details h4 {
+            font-size: 28px;
+            margin: 0 0 12px 0;
+            color: #34472c;
+        }
+
+        /* variations as pills */
+        #product-variations {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        #product-variations label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #eeeedf;
+            border: 2px solid #cccdb2;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        #product-variations label:hover {
+            border-color: #5F6F3A;
+        }
+
+        #product-variations label:has(input:checked) {
+            background-color: #5F6F3A;
+            border-color: #5F6F3A;
+            color: white;
+        }
+
+        #product-variations input {
+            accent-color: #34472c;
+            cursor: pointer;
+        }
+
+        /* quantity */
+        #product-quantity {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #product-quantity h4 {
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        #qty-decrease,
+        #qty-increase {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background-color: #8f935d;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        #qty-decrease:hover,
+        #qty-increase:hover {
+            background-color: #646733;
+        }
+
+        #qty-value {
+            width: 70px;
+            height: 42px;
+            text-align: center;
+            font-size: 20px;
+            color: #34472c;
+            border: 2px solid #cccdb2;
+            border-radius: 12px;
+            outline: none;
+        }
+
+        #qty-value:focus {
+            border-color: #5F6F3A;
+        }
+
+        /* add to cart / buy now */
+        #addtocart {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        #addtocart button {
+            height: 52px;
+            padding: 0 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        #add-cart {
+            background-color: white;
+            color: #5F6F3A;
+            border: 2px solid #5F6F3A;
+        }
+
+        #add-cart:hover {
+            background-color: #eeeedf;
+        }
+
+        #buy-now {
+            background-color: #5F6F3A;
+            color: white;
+            border: 2px solid #5F6F3A;
+        }
+
+        #buy-now:hover {
+            background-color: #46532a;
+        }
+
+        #addtocart button:active {
+            transform: scale(0.95);
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navigation">
+            <img class="logo" src="/ChemSafe.png" width="100">
+            <img class="logo-name" src="/ChemSafe-name.png" width="200">
+        </div>
+        <nav>    
+            <ul class="navigation-buttons">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/chemicals.html">Chemicals</a></li>
+                <li>
+                    <details class="guide-dropdown">
+                        <summary>Guide</summary>
+                        <div class="guide-dropdown-menu">
+                            <a href="/hazards.html">Hazards</a>
+                            <a href="/ppe.html">PPE</a>
+                        </div>
+                    </details>
+                </li>
+                <li><a href="/compatibility.html">Compatibility</a></li>
+                <li>
+                    <details class="order-dropdown">
+                        <summary id="order-btn">Order</summary>
+                        <div class="order-dropdown-menu">
+                            <a href="/order.html">Store</a>
+                            <a href="/cart.html">Cart</a>
+                        </div>
+                    </details>
+                </li>
+            </ul>
+        </nav>
+	</header>
+
+    <div class="search-products">
+        <form id="products-search" role="search" action="/search" method="get">
+            <input id="searchbox" list="search-list" type="search" name="search" placeholder="Enter a product" aria-label="search" autocomplete="off" required>
+            <datalist id="search-list"></datalist>
+            <button id="products-submit" type="submit">Search</button>
+        </form>
+    </div>
+    
+    <div class="items-row">
+        <ul class="store-items">
+            <li class="products">
+                <button onclick="showProducts('product1')">
+                    <img src="https://i.pinimg.com/1200x/dc/ac/1a/dcac1a7edd8026a7ca1d0b8a2f41f91d.jpg">
+                    <h3>Safety Goggles</h3>
+                    <p>₱100-280</p>
+                </button>
+            </li>
+            <li class="products">
+                <button onclick="showProducts('product2')">
+                    <img src="https://i.pinimg.com/1200x/83/eb/0d/83eb0df584978286e310968c75725858.jpg">
+                    <h3>Rubber Cleaning Gloves</h3>
+                    <p>₱60-220</p>
+                </button>
+            </li>
+            <li class="products">
+                <button onclick="showProducts('product3')">
+                    <img src="https://i.pinimg.com/736x/0c/4a/cb/0c4acbe1ab2ac925ec17b6bb7cd6fb35.jpg">
+                    <h3>Airtight Storage Container</h3>
+                    <p>₱80-180</p>
+                </button>
+            </li>
+        </ul>
+    </div>
+    <div class="items-row">
+        <ul class="store-items">
+            <li class="products">
+                <button onclick="showProducts('product4')">
+                    <img src="https://i.pinimg.com/736x/a2/00/34/a20034b90518e788aff2480918609903.jpg">
+                    <h3>Portable Gas Leak Detector</h3>
+                    <p>₱450-950</p>
+                </button>
+            </li>
+            <li class="products">
+                <button onclick="showProducts('product5')">
+                    <img src="https://i.pinimg.com/1200x/74/13/5e/74135e3f22ffcbcb0f097eb127279137.jpg">
+                    <h3>Waterproof Apron</h3>
+                    <p>₱80-180</p>
+                </button>
+            </li>
+            <li class="products">
+                <button onclick="showProducts('product6')">
+                    <img src="https://i.pinimg.com/1200x/a0/e9/77/a0e977e2f8ada57b133dc686b1231972.jpg">
+                    <h3>First Aid Kit</h3>
+                    <p>₱120-650</p>
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <section class="product-page" hidden>
+        <div class="product-info">
+            <button class="back-btn" onclick="goBack()">&lt;</button>
+
+            <img id="item-image" src="">
+
+            <div class="product-details">
+                <h1 id="product-name"></h1> <h3 class="product-price"></h3>
+                <p id="product-desc"></p>
+                <hr>
+                <h4>Variations</h4>
+                <div id="product-variations"></div>
+                <hr>
+                <div id="product-quantity">
+                    <h4>Quantity</h4>
+                    <button id="qty-decrease">-</button> <input id="qty-value" type="number"> <button id="qty-increase">+</button>
+                </div>
+                <div id="addtocart">
+                    <button id="add-cart">Add to cart</button>
+                    <button id="buy-now">Buy now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="/product.js"></script>
+    <script>
+        const listSections = document.querySelectorAll(".search-products, .items-row");
+        const prodPage = document.querySelector(".product-page");
+
+        let currentProduct = null;
+
+        function showProducts(product) {
+            currentProduct = product;
+            console.log("clicked", product);
+            const prod = products[product];
+            
+
+            if (!prod) return;
+
+            //image
+            document.getElementById("item-image").src = prod.img;
+
+            // name
+            document.getElementById("product-name").textContent = prod.name; 
+
+            // desc
+            document.getElementById("product-desc").textContent = prod.desc; 
+
+            // variations
+            const variations = document.getElementById("product-variations");
+            variations.innerHTML = "";
+
+            prod.var.forEach((item, i) => {
+                const label = document.createElement("label");
+                const box = document.createElement("input");
+                box.type = "checkbox";
+                box.value = item;
+                box.dataset.index = i;
+
+                box.addEventListener("change", () => {
+                    if (box.checked) {
+                        variations.querySelectorAll("input").forEach(other => {
+                            if (other !== box) other.checked = false;
+                        });
+                    }
+                });
+
+                label.append(box, " " + item);
+                variations.appendChild(label);
+            });
+
+            const selected = document.querySelector("#product-variations input:checked");
+            const choice = selected ? selected.value : null; 
+            
+            // price range
+            document.querySelector(".product-price").textContent = prod.price;
+            document.getElementById("qty-value").value = 1;
+
+            // quantity
+            const qty = document.getElementById("qty-value");
+            document.getElementById("qty-increase").onclick = () => {
+                qty.value = Number(qty.value) + 1;
+            };
+            document.getElementById("qty-decrease").onclick = () => {
+                qty.value = Math.max(1, Number(qty.value) - 1);
+            };
+
+            listSections.forEach(el => el.hidden = true);
+            prodPage.hidden = false;
+            window.scroll(0, 0);
+        }
+
+        document.getElementById("add-cart").addEventListener("click", () => {
+        const selected = document.querySelector("#product-variations input:checked");
+        if (!selected) {
+            alert("Please select a variation first.");
+            return;
+        }
+
+        const qty = Number(document.getElementById("qty-value").value) || 1;
+        const variation = Number(selected.dataset.index);
+        const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        const existing = cart.find(i => i.id === currentProduct && i.variation === variation);
+        if (existing) {
+            existing.qty += qty;
+        } else {
+            cart.push({ id: currentProduct, variation: variation, qty: qty, checked: true });
+        }
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+        alert("Added to cart!");
+    });
+
+        function goBack() {
+            listSections.forEach(el => el.hidden = false);
+            prodPage.hidden = true;
+            window.scroll(0, 0);
+        }
+
+        // search bar
+        const searchForm = document.getElementById("products-search");
+        const searchInput = document.getElementById("searchbox");
+        const searchOptions = document.getElementById("search-list");
+
+        searchInput.addEventListener("input", () => {
+            const text = searchInput.value.trim().toLowerCase();
+            searchOptions.innerHTML = "";
+            searchInput.setCustomValidity("");
+            if (text === "") return;
+
+            Object.values(products).forEach(prod => {
+                if (prod.name.toLowerCase().includes(text)) {
+                    const option = document.createElement("option");
+                    option.value = prod.name;
+                    searchOptions.appendChild(option);
+                }
+            });
+        });
+
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const text = searchInput.value.trim().toLowerCase();
+            const keys = Object.keys(products);
+
+            let match = keys.find(k => products[k].name.toLowerCase() === text);
+            if (!match) {
+                match = keys.find(k => products[k].name.toLowerCase().includes(text));
+            };
+            if (match) {
+                showProducts(match);
+                searchInput.value = "";
+                searchOptions.innerHTML = "";
+            } else {
+                searchInput.setCustomValidity("Didn't add it, sorry!");
+                searchInput.reportValidity();
+            };
+        });
+    </script>
+
+    <footer>
+        <div class="about">
+            <h1>About</h1>
+            <p>ChemSafe is a website developed as part of our General Science Performance Task, focusing on chemical safety and awareness in everyday life. It aims to provide reliable information about common household chemicals, their hazards, and the proper safety precautions when handling them. Through this website, families can become more informed about the products they use at home and learn how to prevent accidents caused by improper chemical handling. </p>
+        </div>
+
+        <div class="credits">
+            <h1>Credits</h1>
+            <p>Made by 11-STEM-B students</p>
+
+            <h3>Website Developer</h3>
+            <p class="developer-name">Dane Gonzales</p>
+        </div>
+
+        <div class="researchers">
+            <h1>Researchers</h1>
+            <ul>
+                <li>Alexis Gok-ong</li>
+                <li>Sofie Sia</li>
+                <li>Miguel Acedillo</li>
+                <li>Jamil Montibon</li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>
